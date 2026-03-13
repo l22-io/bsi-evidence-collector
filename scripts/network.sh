@@ -26,10 +26,10 @@ for ns in $all_ns; do
   ns_type=$(classify_namespace "$ns")
   if [[ "$np_count" -gt 0 ]]; then
     table_row "$ns" "$np_count" "$ns_type"
-    ((ns_with_np++))
+    ns_with_np=$((ns_with_np + 1))
   else
     table_row "$ns" "0" "$ns_type"
-    ((ns_without_np++))
+    ns_without_np=$((ns_without_np + 1))
   fi
 done
 
@@ -43,7 +43,7 @@ deny_count=0
 for ns in $all_ns; do
   has_deny=$(echo "$np_json" | jq --arg ns "$ns" '[.items[] | select(.metadata.namespace == $ns) | select(.spec.podSelector == {} or .spec.podSelector == null) | select((.spec.ingress // []) | length == 0)] | length')
   if [[ "$has_deny" -gt 0 ]]; then
-    ((deny_count++))
+    deny_count=$((deny_count + 1))
   fi
 done
 echo "**${deny_count}/${ns_count} namespaces have a default-deny NetworkPolicy.**"

@@ -51,6 +51,10 @@ if [[ -z "${CLUSTER_NAME:-}" || -z "${CLUSTER_CONTEXT:-}" ]]; then
   exit 1
 fi
 
+# Export for domain scripts (run as child processes)
+export CLUSTER_NAME CLUSTER_CONTEXT
+export EXCLUDED_NAMESPACES="${EXCLUDED_NAMESPACES:-}"
+
 # Source shared library
 source "${SCRIPT_DIR}/lib/common.sh"
 
@@ -100,10 +104,10 @@ for domain in "${DOMAINS[@]}"; do
   echo "  [....] ${domain}"
   if bash "$script"; then
     echo -e "\033[1A  [DONE] ${domain}"
-    ((PASSED++))
+    PASSED=$((PASSED + 1))
   else
     echo -e "\033[1A  [FAIL] ${domain}"
-    ((FAILED++))
+    FAILED=$((FAILED + 1))
     FAILED_DOMAINS="${FAILED_DOMAINS} ${domain}"
   fi
 done
